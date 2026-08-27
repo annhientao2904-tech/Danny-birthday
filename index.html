@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danny & Me 🏀💙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0c0a0b;
+    --bg-deep: #1b1214;
+    --maroon: #3a0f18;
+    --maroon-soft: #5a1a24;
+    --gold: #cda45e;
+    --gold-bright: #e8cf9c;
+    --cream: #f6ecdb;
+    --cream-soft: #efe2c9;
+    --navy: #f0e6d6;
+    --navy-soft: #cbb99a;
+    --leather: #C9722A;
+    --leather-line: #6b3d13;
+    --line: rgba(205,164,94,0.25);
+    --shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: radial-gradient(circle at 20% 0%, var(--maroon-soft) 0%, var(--bg-deep) 38%, var(--bg) 75%);
+    font-family:'Nunito', sans-serif;
+    color:var(--navy);
+    min-height:100vh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  h1,h2,h3,.display{font-family:'Playfair Display', serif;}
+  .script{font-family:'Alex Brush', cursive;}
+  ::selection{background:var(--gold);color:#1a1a1a;}
+  button{font-family:inherit;cursor:pointer;border:none;}
+  a{color:inherit;}
+
+  /* ---------- Ambient background: floating hearts + bouncing basketballs ---------- */
+  #ambient{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+  .amb-heart, .amb-ball{position:absolute;opacity:0.55;will-change:transform;}
+  .amb-heart{animation:floatUp linear infinite;}
+  .amb-ball{animation:bounceAcross linear infinite;}
+  @keyframes floatUp{
+    0%{transform:translateY(110vh) translateX(0) rotate(0deg);opacity:0;}
+    10%{opacity:0.6;}
+    90%{opacity:0.5;}
+    100%{transform:translateY(-15vh) translateX(30px) rotate(25deg);opacity:0;}
+  }
+  @keyframes bounceAcross{
+    0%{transform:translate(-10vw,0) scale(1);}
+    25%{transform:translate(20vw,-18vh) scale(1.05);}
+    50%{transform:translate(45vw,4vh) scale(0.95);}
+    75%{transform:translate(75vw,-14vh) scale(1.05);}
+    100%{transform:translate(110vw,0) scale(1);}
+  }
+
+  /* ---------- Lock screen ---------- */
+  #lockScreen{
+    position:fixed;inset:0;z-index:50;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 30% 20%, var(--maroon-soft) 0%, var(--bg-deep) 45%, var(--bg) 100%);
+    transition:opacity .8s ease, visibility .8s ease;
+  }
+  #lockScreen.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+  .lock-card{
+    width:min(92vw, 420px);
+    background:linear-gradient(180deg, #1c1416 0%, #150f10 100%);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:38px 30px 32px;
+    text-align:center;
+    box-shadow:0 25px 60px rgba(0,0,0,0.6);
+    position:relative;
+    animation:popIn .6s cubic-bezier(.26,1.4,.5,1) both;
+  }
+  @keyframes popIn{from{transform:scale(.8) translateY(30px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+  .lock-icon{
+    width:58px;height:58px;margin:0 auto 12px;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));
+  }
+  .lock-card h2{color:var(--cream);font-size:1.3rem;margin:4px 0 14px;line-height:1.4;font-weight:600;}
+  .lock-card .sub{
+    font-family:'Alex Brush', cursive;
+    font-weight:400;
+    font-size:2rem;
+    color:var(--gold);
+    background:linear-gradient(90deg, var(--gold-bright) 0%, var(--gold) 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    margin-bottom:18px;line-height:1.3;
+  }
+  .lock-card .sub span{
+    display:block;font-family:'Nunito',sans-serif;font-size:.75rem;color:var(--navy-soft);
+    -webkit-text-fill-color:var(--navy-soft);margin-top:6px;font-weight:600;
+  }
+  #pwInput{
+    width:100%;
+    letter-spacing:10px;
+    text-align:center;
+    font-size:1.5rem;
+    font-family:'Playfair Display',serif;
+    padding:12px 10px;
+    border-radius:12px;
+    border:2px solid var(--line);
+    outline:none;
+    color:var(--cream);
+    background:#100b0c;
+    transition:border-color .2s, transform .2s;
+  }
+  #pwInput:focus{border-color:var(--gold);}
+  #pwInput.shake{animation:shake .45s;border-color:#e05252;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-3px);}
+    20%,80%{transform:translateX(6px);}
+    30%,50%,70%{transform:translateX(-10px);}
+    40%,60%{transform:translateX(10px);}
+  }
+  #unlockBtn{
+    margin-top:16px;width:100%;padding:12px;border-radius:12px;
+    background:linear-gradient(135deg, var(--gold) 0%, #a67c3d 100%);color:#1a1208;font-weight:700;font-size:1rem;
+    box-shadow:0 8px 20px rgba(205,164,94,.3);
+    transition:transform .15s, box-shadow .15s;
+  }
+  #unlockBtn:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(205,164,94,.4);}
+  #lockMsg{min-height:22px;margin-top:12px;font-size:.88rem;color:#e88a8a;font-weight:600;}
+
+  /* ---------- Generic modal ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;z-index:80;opacity:0;visibility:hidden;
+    transition:opacity .3s, visibility .3s;padding:20px;}
+  .modal-overlay.show{opacity:1;visibility:visible;}
+  .invite-card{background:linear-gradient(180deg,#1c1416 0%, #140e0f 100%);border:1px solid var(--line);border-radius:20px;padding:28px;max-width:340px;text-align:center;box-shadow:var(--shadow);position:relative;color:var(--navy);}
+  .invite-card .close-x{position:absolute;top:10px;right:14px;background:none;font-size:1.3rem;color:var(--gold);}
+
+  /* ---------- Main site ---------- */
+  #site{position:relative;z-index:2;opacity:0;transform:translateY(20px);transition:opacity .7s ease, transform .7s ease;}
+  #site.show{opacity:1;transform:translateY(0);}
+
+  header.top{
+    display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;
+    padding:16px 22px;max-width:1100px;margin:0 auto;
+  }
+  .clocks{display:flex;gap:10px;flex-wrap:wrap;}
+  .widget{
+    background:linear-gradient(180deg,#1c1416,#140e0f);border:1px solid var(--line);border-radius:14px;padding:10px 16px;box-shadow:var(--shadow);
+    font-size:.85rem;display:flex;align-items:center;gap:8px;min-width:150px;
+  }
+  .widget .flag{font-size:1.2rem;}
+  .widget .time{font-family:'Courier New',monospace;font-variant-numeric:tabular-nums;letter-spacing:1px;font-size:1.05rem;color:var(--gold-bright);}
+  .widget .lbl{color:var(--navy-soft);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;}
+
+  .hero{text-align:center;padding:24px 16px 10px;max-width:820px;margin:0 auto;}
+  .hero h1{font-size:clamp(2.1rem,7vw,3.4rem);color:var(--cream);margin:6px 0;font-weight:600;}
+  .hero h1 .accent{color:var(--gold);}
+  .hero .script-line{font-family:'Alex Brush',cursive;font-size:clamp(2.4rem,9vw,4rem);color:var(--gold-bright);display:block;margin:2px 0 8px;line-height:1;}
+  .hero .tagline{color:var(--navy-soft);font-size:1.1rem;margin-bottom:6px;font-family:'Alex Brush',cursive;font-weight:400;}
+
+  /* Cake — elegant line-art style (matches reference) */
+  .cake-wrap{display:flex;flex-direction:column;align-items:center;margin:20px auto 10px;}
+  #cakeSvg{width:min(80vw, 320px);height:auto;overflow:visible;}
+  #cakeSvg .cake-line{stroke:var(--gold-bright);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+  #cakeSvg .cake-line-soft{stroke:var(--cream);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85;}
+  #cakeSvg .flame{transition:opacity .3s, transform .3s;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px #ffb347);}
+  #cakeSvg .flame.off{opacity:0;transform:scale(0.15);}
+  #blowBtn{
+    margin-top:8px;background:linear-gradient(135deg, var(--gold) 0%, #a67c3d 100%);color:#1a1208;padding:11px 24px;border-radius:20px;
+    font-weight:700;font-family:'Playfair Display';font-size:1rem;box-shadow:var(--shadow);
+    transition:transform .15s;
+  }
+  #blowBtn:hover{transform:translateY(-2px) scale(1.03);}
+  #blowBtn:disabled{opacity:.5;cursor:default;transform:none;}
+  #cakeMsg{font-family:'Alex Brush',cursive;font-weight:400;color:var(--gold-bright);font-size:1.9rem;min-height:34px;margin-top:2px;}
+
+  /* Gifts grid */
+  .gifts{max-width:1000px;margin:38px auto 10px;padding:0 18px;}
+  .gifts h2{text-align:center;color:var(--cream);font-size:1.6rem;margin-bottom:22px;font-weight:600;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;}
+  .ball-card{
+    background:linear-gradient(180deg,#1c1416,#140e0f);border:1px solid var(--line);border-radius:18px;padding:22px 16px 18px;text-align:center;box-shadow:var(--shadow);
+    cursor:pointer;transition:transform .25s, box-shadow .25s;position:relative;overflow:hidden;
+  }
+  .ball-card:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(0,0,0,.5);border-color:var(--gold);}
+  .ball-card:hover .ball-icon{animation:bounceHover .6s ease-in-out infinite;}
+  .ball-icon{width:76px;height:54px;margin:0 auto 12px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));}
+  @keyframes bounceHover{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  .ball-card h3{margin:4px 0 4px;color:var(--cream);font-size:1.08rem;}
+  .ball-card p{margin:0;color:var(--navy-soft);font-size:.82rem;}
+
+  /* Modals for gifts */
+  .gift-modal .invite-card{max-width:560px;width:100%;text-align:left;max-height:82vh;overflow-y:auto;}
+  .gift-modal h3{color:var(--gold-bright);font-size:1.3rem;margin-top:4px;display:flex;align-items:center;gap:8px;}
+
+  /* Gift 1: gallery — scattered vintage-frame collage (matches reference layout) */
+  .flags-row{font-size:1.4rem;margin-bottom:6px;}
+  .gallery-heading{text-align:center;margin:6px 0 16px;}
+  .gallery-heading .lead{font-family:'Playfair Display';font-style:italic;font-size:1.1rem;color:var(--cream);display:block;}
+  .gallery-heading .big{font-family:'Alex Brush',cursive;font-size:2.6rem;color:var(--gold-bright);line-height:1;display:block;}
+  .collage-panel{
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 6px),
+      linear-gradient(160deg, var(--maroon) 0%, #1c0a0d 100%);
+    border-radius:16px;padding:20px 14px;
+    display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;
+  }
+  .vintage-frame{
+    background:var(--cream-soft);padding:6px;border-radius:3px;
+    box-shadow:0 6px 16px rgba(0,0,0,.4);position:relative;flex:0 0 auto;
+  }
+  .vintage-frame::before{
+    content:'';position:absolute;inset:3px;border:1px dashed rgba(205,164,94,.55);pointer-events:none;
+  }
+  .vintage-frame img{display:block;width:84px;height:84px;object-fit:cover;border-radius:1px;}
+  .vintage-frame:nth-child(6n+1){transform:rotate(-6deg);}
+  .vintage-frame:nth-child(6n+2){transform:rotate(4deg);}
+  .vintage-frame:nth-child(6n+3){transform:rotate(-3deg);align-self:flex-end;}
+  .vintage-frame:nth-child(6n+4){transform:rotate(6deg);}
+  .vintage-frame:nth-child(6n+5){transform:rotate(-5deg);align-self:flex-end;}
+  .vintage-frame:nth-child(6n+6){transform:rotate(3deg);}
+  .vintage-frame:nth-child(4n) img{width:104px;height:104px;}
+  .film-hint{color:var(--navy-soft);font-size:.75rem;text-align:center;margin-top:12px;font-family:'Nunito';opacity:.75;}
+
+  /* Gift 2: music — matches reference "This song" doily-frame video page */
+  .music-panel{
+    background:linear-gradient(160deg, var(--maroon) 0%, #1c0a0d 100%);
+    border-radius:16px;padding:22px 16px;text-align:center;
+  }
+  .music-panel .lead{font-family:'Alex Brush',cursive;font-size:2.1rem;color:var(--gold-bright);display:block;margin-bottom:14px;}
+  .video-frame{
+    background:var(--cream-soft);padding:8px;border-radius:4px;position:relative;
+    box-shadow:0 8px 20px rgba(0,0,0,.4);margin:0 auto 16px;max-width:320px;
+  }
+  .video-frame::before{content:'';position:absolute;inset:5px;border:1px dashed rgba(205,164,94,.55);pointer-events:none;}
+  .video-frame .video-slot{background:#160f10;border:2px dashed var(--line);border-radius:6px;padding:14px;margin:0;text-align:center;color:var(--navy-soft);font-size:.85rem;}
+  .video-frame .video-slot b{color:#5a1a24;display:block;margin-bottom:4px;font-family:'Playfair Display';}
+  .video-frame .video-slot{color:#5a1a24;}
+  .vinyl{width:74px;height:74px;border-radius:50%;background:repeating-radial-gradient(circle,#222 0 3px,#333 3px 6px);
+    margin:2px auto 14px;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.25);animation:spin 6s linear infinite paused;}
+  .vinyl.playing{animation-play-state:running;}
+  .vinyl::after{content:'';position:absolute;top:50%;left:50%;width:18px;height:18px;background:var(--gold);border-radius:50%;transform:translate(-50%,-50%);}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .lyrics{font-family:'Alex Brush',cursive;font-weight:400;font-size:1.5rem;color:var(--gold-bright);text-align:center;min-height:26px;margin-top:4px;}
+
+  /* Gift 3: letter — envelope on textured panel, basketball stickers instead of florals */
+  .letter-panel{
+    background:
+      repeating-linear-gradient(45deg, rgba(205,164,94,0.05) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(-45deg, rgba(205,164,94,0.05) 0 2px, transparent 2px 9px),
+      linear-gradient(160deg, var(--maroon) 0%, #1c0a0d 100%);
+    border-radius:16px;padding:22px 14px;position:relative;
+  }
+  .letter-panel .deco-tball{position:absolute;width:36px;height:26px;opacity:.85;}
+  .letter-panel .deco-tball.tl{top:10px;left:12px;transform:rotate(-8deg);}
+  .letter-panel .deco-tball.br{bottom:10px;right:12px;transform:rotate(10deg) scaleX(-1);}
+  .letter-elegant{
+    background:linear-gradient(180deg,var(--cream) 0%, var(--cream-soft) 100%);
+    border-radius:6px;padding:32px 26px 26px;position:relative;
+    box-shadow:0 12px 34px rgba(0,0,0,.4), inset 0 0 0 1px rgba(205,164,94,.3);
+  }
+  .letter-elegant .dear{
+    font-family:'Alex Brush',cursive;font-weight:400;font-size:2.4rem;color:#3a0f18;
+    margin:0 0 4px;
+  }
+  .letter-elegant .rule{width:64px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--maroon));margin-bottom:16px;}
+  .letter-elegant .content{
+    font-family:'Cormorant Garamond', serif;font-style:italic;font-weight:500;
+    font-size:clamp(1.08rem,3.6vw,1.25rem);line-height:1.75;
+    color:#3a2416;
+  }
+  .letter-elegant .content p{margin:0 0 15px;}
+  .letter-elegant .content p:last-child{margin-bottom:0;}
+  .letter-elegant .subhead{
+    font-family:'Playfair Display',serif;font-style:italic;font-weight:700;
+    font-size:1.15rem;color:#5a1a24;text-align:center;margin:22px 0 15px;
+    padding-top:16px;border-top:1px dashed rgba(90,26,36,.3);
+  }
+  .letter-elegant .signature{
+    font-family:'Alex Brush',cursive;font-weight:400;font-size:2rem;color:#5a1a24;
+    text-align:right;margin-top:18px;line-height:1.2;
+  }
+  .letter-elegant .signature small{
+    display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1rem;color:#7a4a3a;margin-top:2px;
+  }
+
+  /* Gift 4: motivation — 4-ticket "privileges" layout, basketball themed */
+  .privileges-panel{
+    background:linear-gradient(160deg, var(--maroon) 0%, #1c0a0d 100%);
+    border-radius:16px;padding:22px 14px;position:relative;
+  }
+  .privileges-panel .lead{font-family:'Alex Brush',cursive;font-size:2.1rem;color:var(--gold-bright);display:block;text-align:center;margin-bottom:16px;}
+  .privileges-panel .deco-tball{position:absolute;width:38px;height:28px;opacity:.85;}
+  .privileges-panel .deco-tball.tl{top:10px;left:10px;transform:rotate(-10deg);}
+  .privileges-panel .deco-tball.br{bottom:10px;right:10px;transform:rotate(8deg) scaleX(-1);}
+  .privileges-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .ticket{
+    background:var(--cream-soft);border-radius:5px;padding:14px 12px 16px 20px;position:relative;
+    box-shadow:0 6px 16px rgba(0,0,0,.4);color:#2a1a10;
+  }
+  .ticket::before{
+    content:'';position:absolute;left:-7px;top:50%;width:14px;height:14px;
+    background:var(--maroon);border-radius:50%;transform:translateY(-50%);
+  }
+  .ticket .tball-mini{width:24px;height:17px;margin-bottom:6px;}
+  .ticket .txt{font-family:'Playfair Display';font-style:italic;font-size:.86rem;line-height:1.5;min-height:64px;color:#3a2416;}
+  .ticket .barcode{margin-top:10px;height:12px;background:repeating-linear-gradient(90deg,#2a1a10 0 2px, transparent 2px 4px);opacity:.55;}
+
+  /* Footer message box */
+  footer{max-width:600px;margin:50px auto 60px;padding:0 18px;text-align:center;}
+  footer h3{color:var(--cream);margin-bottom:6px;}
+  footer .fb-note{font-family:'Alex Brush',cursive;font-weight:400;font-size:1.4rem;color:var(--gold-bright);margin:0 0 14px;}
+  #msgBack{
+    width:100%;min-height:90px;border-radius:14px;border:2px solid var(--line);
+    padding:12px 14px;font-family:'Nunito';font-size:.95rem;color:var(--cream);background:#140e0f;resize:vertical;outline:none;
+  }
+  #msgBack:focus{border-color:var(--gold);}
+  #sendMsgBtn{
+    margin-top:12px;background:linear-gradient(135deg, var(--gold) 0%, #a67c3d 100%);color:#1a1208;padding:11px 26px;border-radius:18px;font-weight:700;box-shadow:var(--shadow);
+  }
+  #sendConfirm{margin-top:10px;font-family:'Alex Brush',cursive;font-weight:400;font-size:1.5rem;color:var(--gold-bright);min-height:24px;}
+
+  .close-x{background:none;font-size:1.4rem;color:var(--navy-soft);}
+
+  #fireworksCanvas{position:fixed;inset:0;z-index:90;pointer-events:none;}
+
+  @media (prefers-reduced-motion: reduce){
+    .amb-heart,.amb-ball,.vinyl,.ball-icon{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <radialGradient id="ballGrad" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#ffb066"/>
+      <stop offset="60%" stop-color="#f0862e"/>
+      <stop offset="100%" stop-color="#c9631c"/>
+    </radialGradient>
+    <symbol id="ballSticker" viewBox="0 0 140 100">
+      <path d="M4 38 L40 33" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M2 51 L36 50" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M8 65 L38 67" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="82" cy="50" r="36" fill="url(#ballGrad)" stroke="#1a1a1a" stroke-width="4.5"/>
+      <path d="M82 14 L82 86 M46 50 L118 50 M82 14 Q54 50 82 86 M82 14 Q110 50 82 86" stroke="#1a1a1a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="69" cy="35" rx="9" ry="6" fill="#ffffff" opacity="0.35"/>
+      <path d="M118 16 L122 25 L131 27 L122 29 L118 38 L114 29 L105 27 L114 25 Z" fill="#FFD34D" stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M121 66 L124 72 L131 74 L124 76 L121 82 L118 76 L111 74 L118 72 Z" fill="#FFD34D" stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="ambient"></div>
+<canvas id="fireworksCanvas"></canvas>
+
+<!-- ============ LOCK SCREEN ============ -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <svg class="lock-icon" viewBox="0 0 64 64" fill="none">
+      <rect x="14" y="28" width="36" height="28" rx="7" fill="var(--gold)"/>
+      <path d="M22 28V20a10 10 0 0 1 20 0v8" stroke="var(--cream)" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <circle cx="32" cy="40" r="4" fill="#1a1208"/>
+      <rect x="30" y="42" width="4" height="8" rx="2" fill="#1a1208"/>
+    </svg>
+    <h2>Chào Danny tới không gian riêng của tụi mình 🤍</h2>
+    <p class="sub" id="hintQuestion">Ngày đầu tiên tụi mình nói chuyện và gặp nhau là khi nào nhỉ?<span>(6 số, dạng ddmmyy)</span></p>
+    <input id="pwInput" type="tel" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off">
+    <button id="unlockBtn">Mở khoá 🔓</button>
+    <div id="lockMsg"></div>
+  </div>
+</div>
+
+<!-- ============ MAIN SITE ============ -->
+<div id="site">
+  <header class="top">
+    <div class="clocks">
+      <div class="widget"><span class="flag">🇻🇳</span><div><div class="lbl">Nhà</div><div class="time" id="clockVN">--:--</div></div></div>
+      <div class="widget"><span class="flag">🇦🇺</span><div><div class="lbl">Danny</div><div class="time" id="clockAU">--:--</div></div></div>
+      <div class="widget" id="weatherWidget"><span class="flag">🌤️</span><div><div class="lbl">Brisbane</div><div class="time" id="weatherTemp">...</div></div></div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="script-line">Happy 18th Birthday</span>
+    <h1>Chúc mừng sinh nhật, <span class="accent">anh Dũng!</span> 🏀✨</h1>
+    <p class="tagline">Một góc nhỏ từ Việt Nam gửi sang Úc 💙</p>
+  </section>
+
+  <div class="cake-wrap">
+    <svg id="cakeSvg" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+      <!-- plate -->
+      <ellipse class="cake-line-soft" cx="150" cy="318" rx="112" ry="9"/>
+
+      <!-- bottom tier -->
+      <path class="cake-line" d="M55,230 Q67,218 79,230 Q91,218 103,230 Q115,218 127,230 Q139,218 151,230 Q163,218 175,230 Q187,218 199,230 Q211,218 223,230 Q235,218 245,230 L245,308 L55,308 Z"/>
+      <!-- beaded trim along base -->
+      <g class="cake-line-soft" fill="none">
+        <circle cx="62" cy="308" r="2.6"/><circle cx="75" cy="308" r="2.6"/><circle cx="88" cy="308" r="2.6"/>
+        <circle cx="101" cy="308" r="2.6"/><circle cx="114" cy="308" r="2.6"/><circle cx="127" cy="308" r="2.6"/>
+        <circle cx="140" cy="308" r="2.6"/><circle cx="153" cy="308" r="2.6"/><circle cx="166" cy="308" r="2.6"/>
+        <circle cx="179" cy="308" r="2.6"/><circle cx="192" cy="308" r="2.6"/><circle cx="205" cy="308" r="2.6"/>
+        <circle cx="218" cy="308" r="2.6"/><circle cx="231" cy="308" r="2.6"/><circle cx="238" cy="308" r="2.6"/>
+      </g>
+
+      <!-- top tier -->
+      <path class="cake-line" d="M95,150 Q104,140 113,150 Q122,140 131,150 Q140,140 149,150 Q158,140 167,150 Q176,140 185,150 Q194,140 205,150 L205,230 L95,230 Z"/>
+
+      <!-- bows on bottom tier -->
+      <g transform="translate(40,266)">
+        <path class="cake-line-soft" d="M0,0 C-16,-11 -22,5 -9,9 C-18,16 -13,27 0,18 Z"/>
+        <path class="cake-line-soft" d="M0,0 C16,-11 22,5 9,9 C18,16 13,27 0,18 Z"/>
+        <circle class="cake-line-soft" cx="0" cy="9" r="3.4"/>
+        <path class="cake-line-soft" d="M-3,11 L-9,34 L-3,28 Z"/>
+        <path class="cake-line-soft" d="M3,11 L9,34 L3,28 Z"/>
+      </g>
+      <g transform="translate(260,266) scale(-1,1)">
+        <path class="cake-line-soft" d="M0,0 C-16,-11 -22,5 -9,9 C-18,16 -13,27 0,18 Z"/>
+        <path class="cake-line-soft" d="M0,0 C16,-11 22,5 9,9 C18,16 13,27 0,18 Z"/>
+        <circle class="cake-line-soft" cx="0" cy="9" r="3.4"/>
+        <path class="cake-line-soft" d="M-3,11 L-9,34 L-3,28 Z"/>
+        <path class="cake-line-soft" d="M3,11 L9,34 L3,28 Z"/>
+      </g>
+
+      <!-- candles + flames (all toggle together via .flame class) -->
+      <g class="cake-line-soft">
+        <line x1="105" y1="150" x2="105" y2="88"/>
+        <line x1="117" y1="150" x2="117" y2="72"/>
+        <line x1="129" y1="150" x2="129" y2="96"/>
+        <line x1="141" y1="150" x2="141" y2="62"/>
+        <line x1="153" y1="150" x2="153" y2="82"/>
+        <line x1="165" y1="150" x2="165" y2="68"/>
+        <line x1="177" y1="150" x2="177" y2="92"/>
+        <line x1="189" y1="150" x2="189" y2="76"/>
+        <line x1="201" y1="150" x2="201" y2="86"/>
+      </g>
+      <g fill="#ffd28a">
+        <path class="flame" d="M105,78 C109,84 109,90 105,96 C101,90 101,84 105,78 Z"/>
+        <path class="flame" d="M117,62 C121,68 121,74 117,80 C113,74 113,68 117,62 Z"/>
+        <path class="flame" d="M129,86 C133,92 133,98 129,104 C125,98 125,92 129,86 Z"/>
+        <path class="flame" d="M141,52 C145,58 145,64 141,70 C137,64 137,58 141,52 Z"/>
+        <path class="flame" d="M153,72 C157,78 157,84 153,90 C149,84 149,78 153,72 Z"/>
+        <path class="flame" d="M165,58 C169,64 169,70 165,76 C161,70 161,64 165,58 Z"/>
+        <path class="flame" d="M177,82 C181,88 181,94 177,100 C173,94 173,88 177,82 Z"/>
+        <path class="flame" d="M189,66 C193,72 193,78 189,84 C185,78 185,72 189,66 Z"/>
+        <path class="flame" d="M201,76 C205,82 205,88 201,94 C197,88 197,82 201,76 Z"/>
+      </g>
+    </svg>
+    <button id="blowBtn">Thổi nến 🕯️</button>
+    <div id="cakeMsg"></div>
+  </div>
+
+  <section class="gifts">
+    <h2>4 phần quà nhỏ cho Danny 🎁</h2>
+    <div class="grid">
+      <div class="ball-card" data-modal="gift1">
+        <svg class="ball-icon" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+        <h3>Góc Kỷ Niệm</h3>
+        <p>Photo Gallery 📸</p>
+      </div>
+      <div class="ball-card" data-modal="gift2">
+        <svg class="ball-icon" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+        <h3>Trạm Phát Âm Nhạc</h3>
+        <p>Music Station 🎵</p>
+      </div>
+      <div class="ball-card" data-modal="gift3">
+        <svg class="ball-icon" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+        <h3>Lá Thư Bọc Giấy</h3>
+        <p>Letter Box ✉️</p>
+      </div>
+      <div class="ball-card" data-modal="gift4">
+        <svg class="ball-icon" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+        <h3>Lời Động Viên Du Học Úc</h3>
+        <p>Motivation Corner 🦘</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <h3>Nhắn lại cho em nhé 💌</h3>
+    <p class="fb-note">Có điều gì muốn feedback thì gửi cho em nhen~</p>
+    <textarea id="msgBack" placeholder="Viết lời nhắn gửi lại cho em ở đây nhé..."></textarea>
+    <br>
+    <button id="sendMsgBtn">Gửi cho em 💌</button>
+    <div id="sendConfirm"></div>
+  </footer>
+</div>
+
+<!-- ============ GIFT MODALS ============ -->
+<div class="modal-overlay gift-modal" id="gift1">
+  <div class="invite-card">
+    <button class="close-x" data-close="gift1">✕</button>
+    <div class="gallery-heading">
+      <span class="lead">Happy</span>
+      <span class="big">18th Birthday</span>
+    </div>
+    <div class="collage-panel">
+      <div class="vintage-frame"><img src="assets/photo-01.jpeg" alt="Danny 1" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-02.jpeg" alt="Danny 2" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-03.jpeg" alt="Danny 3" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-04.jpeg" alt="Danny 4" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-05.png" alt="Danny 5" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-06.jpeg" alt="Danny 6" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-07.jpeg" alt="Danny 7" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-08.jpeg" alt="Danny 8" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-09.jpeg" alt="Danny 9" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-10.jpeg" alt="Danny 10" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-11.jpeg" alt="Danny 11" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-12.jpeg" alt="Danny 12" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-13.png" alt="Danny 13" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-14.jpeg" alt="Danny 14" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-15.jpeg" alt="Danny 15" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-16.jpeg" alt="Danny 16" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-17.jpeg" alt="Danny 17" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-18.jpeg" alt="Danny 18" loading="lazy"></div>
+      <div class="vintage-frame"><img src="assets/photo-19.jpeg" alt="Danny 19" loading="lazy"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay gift-modal" id="gift2">
+  <div class="invite-card">
+    <button class="close-x" data-close="gift2">✕</button>
+    <div class="music-panel">
+      <span class="lead">This song</span>
+      <div class="vinyl" id="vinylEl"></div>
+      <div class="video-frame">
+        <div class="video-slot" style="padding:0;border:none;overflow:hidden;border-radius:4px;">
+          <video controls preload="metadata" playsinline style="width:100%;display:block;border-radius:4px;background:#000;">
+            <source src="assets/video-1.mp4" type="video/mp4">
+            Trình duyệt của bạn không hỗ trợ phát video này.
+          </video>
+        </div>
+      </div>
+      <div class="video-frame">
+        <div class="video-slot" style="padding:0;border:none;overflow:hidden;border-radius:4px;">
+          <div style="position:relative;width:100%;padding-top:56.25%;">
+            <iframe src="https://www.youtube.com/embed/1Lh1E9voEsc" title="Bài hát tặng Danny" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:4px;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+      <div class="lyrics" id="lyricsLine"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay gift-modal" id="gift3">
+  <div class="invite-card">
+    <button class="close-x" data-close="gift3">✕</button>
+    <div class="letter-panel">
+      <svg class="deco-tball tl" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+      <svg class="deco-tball br" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+      <div class="letter-elegant">
+        <div class="dear">Dear Danny Đỗ!</div>
+        <div class="rule"></div>
+        <div class="content">
+<p>Hí ni hao anh Dũng! Anh có bất ngờ với trang web em tự tay làm tặng anh không? Anh thấy nó đáng yêu không? Em đã tốn khá nhiều công sức đấy 🙈. Em là người thích tạo sự bất ngờ, và em tin lần này anh hoàn toàn không đoán ra được đúng không nào? 😉</p>
+<p>Thật ra em làm chiếc web này vì anh đang ở xa quá, nếu chỉ nhắn tin bình thường thì nhàm chán lắm 📱✨. Em biết anh thích đọc thư nên em làm hẳn hai bức! Bức thư đầu tiên này là những tâm sự, gửi gắm cả những chuyện hiểu lầm giữa hai đứa mình. Bức thư thứ hai sẽ là lời động viên dành riêng cho anh khi đi du học ✈️🎓. Không lòng vòng nữa, em đi vào chủ đề chính nhé!</p>
+<p>Tụi mình quen biết nhau mới hơn một tháng thôi. Em cũng không biết nên vui hay buồn vì thời gian quá ngắn, nhưng hai đứa đã cùng nhau trải qua đủ mọi cung bậc cảm xúc. Vui có, buồn có, giận dỗi cũng có, và đặc biệt là em đã khóc rất nhiều 🥹. Nhưng cuối cùng, em vẫn rất thích anh 💖.</p>
+<p>Như em từng nói, em là đứa nhạy cảm. Bề ngoài em có vẻ hời hợt, cởi mở nhưng bên trong lại suy nghĩ rất nhiều 💭. Khi gặp anh – một người biết lắng nghe, thấu hiểu, điềm đạm và vô cùng đáng yêu – em có bao nhiêu chuyện em kể anh nghe gần như hết 🥺.</p>
+<p>Chính vì từng trải qua nhiều chuyện không hay trong quá khứ nên đôi khi em tự xem thường bản thân, cảm thấy mình thật tệ 😔. Lúc mới quen, nghe anh nói "Anh chưa bao giờ phán xét em", em vừa bất ngờ vừa ấm áp. Ở bên anh, em luôn muốn trút hết nỗi niềm và được bày tỏ chân thành, dù em chưa bao giờ muốn anh phải thương hại em. Anh là người đầu tiên em mở lòng kể về quá khứ. Những mối quan hệ trước đây, em tìm đến chỉ để lấp đầy cảm giác muốn được yêu hoặc để che đi những vết thương cũ 🩹.</p>
+<p>Ở bên anh, mong muốn duy nhất của em là mỗi ngày mình có thể nhắn tin hoặc duy trì một cuộc gọi cho nhau một cuộc điện thoại, để em biết anh vẫn còn muốn đồng hành cùng em 📞. Nhưng hai tuần qua, tụi mình không còn gọi và cũng ít nhắn tin hơn. Mọi thứ dường như khựng lại từ khi em nhắn tin cho bạn anh 😞. Em biết dù giải thích thế nào thì cũng chỉ làm anh thêm bực bội, nên em chỉ muốn nói: "Em xin lỗi anh" 🙏.</p>
+<p>Em xin lỗi vì đã trở thành gánh nặng nhỏ của anh trong suốt một tháng qua, chắc anh đã phải chịu đựng nhiều tin nhắn vớ vẩn từ em 😔. Em biết mình sai ngay từ đầu. Em biết tụi mình khó có thể bên nhau, nhưng em cứ cố chấp đâm đầu vào, cố níu giữ để rồi cuối cùng tự làm mình tổn thương và ảnh hưởng đến cả anh 🥺. Em xin lỗi vì đã nhắn cho bạn anh. Thật ra em chỉ nhắn cho chị Tiên để xin ảnh, và em từng hứa sẽ không cho ai biết chuyện mình đang quen nhau. Em biết anh không thích điều đó, em cũng không muốn công khai nên đã nói dối chị ấy "Em là hàng xóm của anh" 🤫. Em xin lỗi vì đã làm anh giận. Có lẽ đó là lần đầu tiên anh cộc em như vậy, và em hiểu mình đã chạm vào giới hạn của anh. Sau này em sẽ không bao giờ tái phạm nữa.</p>
+<p>Em cảm ơn anh vì anh là người thứ hai khiến em thật sự biết yêu và sẵn sàng ngồi đây viết từng dòng thư này 📝. Cảm ơn anh đã kiên nhẫn ngồi nghe em kể đủ thứ chuyện. Điều em nhớ nhất là những lúc em khóc, anh đã an ủi: "Đừng khóc, có anh ở đây với em" 🫂. Cả những lúc em bốc đồng đòi dừng lại rồi lại hối hận, buồn bã, anh vẫn sẵn lòng bắt máy lắng nghe em nói. Tất cả những điều anh làm, em đều ghi nhớ trong lòng ✨.</p>
+<p>Em chủ động chặn tin nhắn không phải vì ghét anh, mà em muốn nhắc nhở bản thân không được phạm sai lầm thêm nữa, không cố chấp làm phiền anh khi anh không còn dành tình cảm cho em 💔. Em vẫn luôn chờ ngày anh trở về, nhưng em sẽ không chủ động nữa. Em vẫn sẽ lặng lẽ đứng dưới sân nhìn anh chơi bóng rổ giống như những ngày lớp 10 năm nào 🏀. Tình cảm em dành cho anh vẫn nguyên vẹn như thế. Sau này khi về Việt Nam, nếu anh vẫn còn tình cảm với em, hãy gặp em nhé – em nhớ cái ôm của anh lắm và còn khăn em đan nữa 🫂. Còn nếu không, em sẽ tự động lướt qua anh, và anh hãy cứ quên em đi nhé 🍃.</p>
+</div>
+        <div class="subhead">🎂 Gửi anh – Lời chúc sinh nhật từ sâu thẳm trái tim em 🎂</div>
+        <div class="content">
+<p>Chúc mừng sinh nhật tuổi 18 của anh – cột mốc bước vào trưởng thành 🎆✨! Em chúc anh tuổi mới luôn ngập tràn niềm vui, hạnh phúc và mãi giữ trọn sự nhiệt huyết, bùng nổ nhất trong mình 🔥. Em biết anh là người luôn tự đóng khung cảm xúc, mỗi khi mệt mỏi hay áp lực, anh đều lặng lẽ giấu kín vào trong hoặc đẩy mọi người ra xa 🥺. Nhưng anh ơi, dù có chuyện gì xảy ra đi nữa, xin anh đừng một mình gánh vác tất cả nhé. Hãy thả lỏng và cho phép bản thân được bình yên 🌿.</p>
+<p>Dù sau này chúng ta đứng ở bất kỳ vị trí nào đi nữa, em vẫn luôn mong những điều dịu dàng và tuyệt vời nhất sẽ đến với anh 🌟. Cảm ơn anh vì đã xuất hiện và trở thành một phần ký ức thật đẹp trong tuổi thanh xuân của em 💖. Sinh nhật thật vui vẻ anh nhé! 🎉🎂🎈</p>
+</div>
+        <div class="signature">Yêu anh 💖💓<small>From: An Nhiên Táo 🍎</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay gift-modal" id="gift4">
+  <div class="invite-card">
+    <button class="close-x" data-close="gift4">✕</button>
+    <div class="privileges-panel">
+      <svg class="deco-tball tl" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+      <svg class="deco-tball br" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+      <span class="lead">Lời động viên</span>
+      <div class="privileges-grid">
+        <div class="ticket">
+          <svg class="tball-mini" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+          <div class="txt">Anh ơi, bên ấy thời tiết sẽ có lúc lạnh và nóng nên anh nhớ giữ gìn sức khỏe, ăn nhiều đừng bỏ bữa, béo ôm mới đã🫪😃. Có sức khỏe mới học và đi làm đó. Bệnh mà sợ uống thuốc thì nhớ pha nước ấm chanh đừng để bệnh lâu dài là mệt lắm.🥹</div>
+          <div class="barcode"></div>
+        </div>
+        <div class="ticket">
+          <svg class="tball-mini" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+          <div class="txt">Anh ơi, em biết bên ấy học thì sẽ làm rất nhiều dự án, chưa kể phải học tiếng anh chuyên ngành cũng khó. Nhưng nếu mệt quá, hãy hát to lên để giải stress giống hồi ấy anh hát cho em nghe vậy. Em tin anh Dũng em sẽ vượt qua được. Cố lên💁🏻‍♀️🥹</div>
+          <div class="barcode"></div>
+        </div>
+        <div class="ticket">
+          <svg class="tball-mini" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+          <div class="txt">Anh ơi, em biết sẽ không thể nhắn chúc anh ngủ ngon. Nên giờ em sẽ chúc anh ngủ thật ngon, mơ điều tốt, không mộng mị khi vào giấc ngủ. Mong anh sẽ ngủ mơ em thì tụi mình sẽ gặp nhau trong ấy🫣🤭</div>
+          <div class="barcode"></div>
+        </div>
+        <div class="ticket">
+          <svg class="tball-mini" viewBox="0 0 140 100"><use href="#ballSticker"/></svg>
+          <div class="txt">Cuối cùng, anh ơi hãy luôn là chính anh nha, luôn tích cực, đáng yêu và nếu sau này anh có quen ai thì hãy nhớ mở lòng đừng đẩy ra nha. À nhớ cười tươi lên vì anh có nụ cười đẹp ấy, em rất thích tấm anh cười ở hình cuối chụp đám cưới chị anh trong Instargram😁😘.</div>
+          <div class="barcode"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const CORRECT_PASSWORD = "170726";
+const AU_CITY = { name: "Brisbane", lat: -27.47, lon: 153.03, tz: "Australia/Brisbane" };
+const VN_TZ = "Asia/Ho_Chi_Minh";
+
+/* ================= AMBIENT BACKGROUND ================= */
+(function ambient(){
+  const wrap = document.getElementById('ambient');
+  const N_HEARTS = 14, N_BALLS = 5;
+  for(let i=0;i<N_HEARTS;i++){
+    const el = document.createElement('div');
+    el.className = 'amb-heart';
+    el.innerHTML = '<svg width="'+(14+Math.random()*14)+'" height="'+(14+Math.random()*14)+'" viewBox="0 0 100 90"><path d="M50 85 C10 55,-5 25,20 10 C35 1,48 8,50 25 C52 8,65 1,80 10 C105 25,90 55,50 85 Z" fill="'+(Math.random()>0.5?'#cda45e':'#f6ecdb')+'" opacity="0.45"/></svg>';
+    el.style.left = (Math.random()*100)+'vw';
+    el.style.animationDuration = (10+Math.random()*10)+'s';
+    el.style.animationDelay = (Math.random()*10)+'s';
+    wrap.appendChild(el);
+  }
+  for(let i=0;i<N_BALLS;i++){
+    const el = document.createElement('div');
+    el.className = 'amb-ball';
+    el.style.top = (10+Math.random()*70)+'vh';
+    el.style.width = el.style.height = (16+Math.random()*10)+'px';
+    el.style.borderRadius='50%';
+    el.style.background = 'radial-gradient(circle at 35% 30%, #f7b06a, #E8A33D 75%)';
+    el.style.border = '1px solid #7a4a12';
+    el.style.animationDuration = (14+Math.random()*10)+'s';
+    el.style.animationDelay = (Math.random()*8)+'s';
+    wrap.appendChild(el);
+  }
+})();
+
+/* ================= LOCK SCREEN ================= */
+const pwInput = document.getElementById('pwInput');
+const lockMsg = document.getElementById('lockMsg');
+const lockScreen = document.getElementById('lockScreen');
+const site = document.getElementById('site');
+
+function tryUnlock(){
+  const val = pwInput.value.trim();
+  if(val === CORRECT_PASSWORD){
+    lockMsg.textContent = '';
+    playBallBoing();
+    burstFireworks();
+    setTimeout(()=>{
+      lockScreen.classList.add('hidden');
+      site.classList.add('show');
+      document.body.style.overflow='auto';
+    }, 500);
+  } else {
+    lockMsg.textContent = 'Hừm... suy nghĩ kỹ lại xem nào! Nhớ lại đi mà~';
+    pwInput.classList.remove('shake'); void pwInput.offsetWidth; pwInput.classList.add('shake');
+  }
+}
+document.getElementById('unlockBtn').addEventListener('click', tryUnlock);
+pwInput.addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+
+/* ================= MODALS ================= */
+function openModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.addEventListener('click', ()=>closeModal(btn.getAttribute('data-close')));
+});
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('show'); });
+});
+
+/* ================= GIFT MODALS ================= */
+document.querySelectorAll('.ball-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    const id = card.getAttribute('data-modal');
+    openModal(id);
+    if(id==='gift2') startVinylLyrics();
+  });
+});
+
+/* ================= CLOCKS ================= */
+function updateClocks(){
+  const now = new Date();
+  const opts = {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false};
+  document.getElementById('clockVN').textContent = now.toLocaleTimeString('vi-VN', {...opts, timeZone: VN_TZ});
+  document.getElementById('clockAU').textContent = now.toLocaleTimeString('vi-VN', {...opts, timeZone: AU_CITY.tz});
+}
+updateClocks();
+setInterval(updateClocks, 1000);
+
+/* ================= WEATHER (live, Open-Meteo — no API key needed) ================= */
+function weatherEmoji(code){
+  if(code===0) return '☀️';
+  if([1,2,3].includes(code)) return '🌤️';
+  if([45,48].includes(code)) return '🌫️';
+  if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)) return '🌧️';
+  if([71,73,75,77,85,86].includes(code)) return '🌨️';
+  if([95,96,99].includes(code)) return '⛈️';
+  return '🌤️';
+}
+async function loadWeather(){
+  try{
+    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${AU_CITY.lat}&longitude=${AU_CITY.lon}&current_weather=true`);
+    const data = await res.json();
+    const t = Math.round(data.current_weather.temperature);
+    document.getElementById('weatherTemp').textContent = t + '°C';
+    const flagEl = document.querySelector('#weatherWidget .flag');
+    if(flagEl) flagEl.textContent = weatherEmoji(data.current_weather.weathercode);
+  }catch(e){
+    document.getElementById('weatherTemp').textContent = '—';
+  }
+}
+loadWeather();
+setInterval(loadWeather, 1000*60*10); // refresh every 10 minutes
+
+/* ================= CAKE: blow candle + fireworks + tune ================= */
+const blowBtn = document.getElementById('blowBtn');
+const flames = document.querySelectorAll('.flame');
+const cakeMsg = document.getElementById('cakeMsg');
+let blown = false;
+blowBtn.addEventListener('click', ()=>{
+  if(blown) return;
+  blown = true;
+  flames.forEach(f=>f.classList.add('off'));
+  cakeMsg.textContent = 'Chúc mừng sinh nhật anh Dũng! 🎉';
+  blowBtn.disabled = true;
+  burstFireworks();
+  playHappyBirthdayTune();
+});
+
+/* Simple WebAudio synth: "boing" sound + Happy Birthday melody (public domain) */
+let audioCtx;
+function getCtx(){
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq, start, dur, type='sine', gain=0.15){
+  const ctx = getCtx();
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type; osc.frequency.value = freq;
+  g.gain.setValueAtTime(0, ctx.currentTime+start);
+  g.gain.linearRampToValueAtTime(gain, ctx.currentTime+start+0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+start+dur);
+  osc.connect(g); g.connect(ctx.destination);
+  osc.start(ctx.currentTime+start);
+  osc.stop(ctx.currentTime+start+dur+0.05);
+}
+function playBallBoing(){
+  playTone(180, 0, 0.18, 'sine', 0.2);
+  playTone(140, 0.1, 0.25, 'sine', 0.15);
+}
+function playHappyBirthdayTune(){
+  // Public-domain melody, simple note sequence (C major)
+  const notes = [
+    [261.6,0],[261.6,0.35],[293.7,0.7],[261.6,1.05],[349.2,1.4],[329.6,1.9],
+    [261.6,2.6],[261.6,2.95],[293.7,3.3],[261.6,3.65],[392.0,4.0],[349.2,4.5]
+  ];
+  notes.forEach(([f,t])=>playTone(f, t, 0.4, 'triangle', 0.12));
+}
+
+/* ================= FIREWORKS (hearts) ================= */
+const canvas = document.getElementById('fireworksCanvas');
+const ctx2d = canvas.getContext('2d');
+function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+function burstFireworks(){
+  const particles = [];
+  const cx = canvas.width/2, cy = canvas.height/2.4;
+  const colors = ['#2DD4BF','#1E3A8A','#F472B6','#CFF3EC'];
+  for(let i=0;i<46;i++){
+    const angle = (Math.PI*2*i)/46;
+    const speed = 3+Math.random()*4;
+    particles.push({
+      x:cx, y:cy,
+      vx:Math.cos(angle)*speed, vy:Math.sin(angle)*speed,
+      life:60+Math.random()*20,
+      color: colors[i%colors.length],
+      size: 4+Math.random()*3
+    });
+  }
+  let frame = 0;
+  function animate(){
+    frame++;
+    ctx2d.clearRect(0,0,canvas.width,canvas.height);
+    let alive = false;
+    particles.forEach(p=>{
+      if(p.life<=0) return;
+      alive = true;
+      p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life--;
+      ctx2d.globalAlpha = Math.max(p.life/70,0);
+      drawHeart(ctx2d, p.x, p.y, p.size, p.color);
+    });
+    ctx2d.globalAlpha = 1;
+    if(alive) requestAnimationFrame(animate);
+    else ctx2d.clearRect(0,0,canvas.width,canvas.height);
+  }
+  animate();
+}
+function drawHeart(c,x,y,s,color){
+  c.save();
+  c.translate(x,y);
+  c.scale(s/10,s/10);
+  c.beginPath();
+  c.moveTo(0,4);
+  c.bezierCurveTo(-6,-4,-10,2,0,10);
+  c.bezierCurveTo(10,2,6,-4,0,4);
+  c.fillStyle = color;
+  c.fill();
+  c.restore();
+}
+
+/* ================= MUSIC MODAL: vinyl spin + scrolling lyric placeholder ================= */
+const vinylEl = document.getElementById('vinylEl');
+const lyricsLine = document.getElementById('lyricsLine');
+const sampleLyrics = ['♪ ... lời bài hát sẽ hiện ở đây ... ♪','🎶 dán lyric của bạn vào biến sampleLyrics 🎶'];
+let lyricTimer;
+function startVinylLyrics(){
+  vinylEl.classList.add('playing');
+  let i=0;
+  clearInterval(lyricTimer);
+  lyricsLine.textContent = sampleLyrics[0];
+  lyricTimer = setInterval(()=>{
+    i = (i+1)%sampleLyrics.length;
+    lyricsLine.textContent = sampleLyrics[i];
+  }, 3000);
+}
+
+/* ================= FOOTER MESSAGE BOX ================= */
+const FEEDBACK_EMAIL = 'annhientao2904@gmail.com';
+document.getElementById('sendMsgBtn').addEventListener('click', ()=>{
+  const val = document.getElementById('msgBack').value.trim();
+  const confirmEl = document.getElementById('sendConfirm');
+  if(!val){
+    confirmEl.textContent = 'Viết gì đó cho em trước đã nè 🥺';
+    return;
+  }
+  try{ localStorage.setItem('danny_msg_back', val); }catch(e){}
+  const subject = encodeURIComponent('Lời nhắn từ anh Dũng 💌');
+  const body = encodeURIComponent(val);
+  window.location.href = `mailto:${FEEDBACK_EMAIL}?subject=${subject}&body=${body}`;
+  confirmEl.textContent = 'Đang mở email để gửi cho em nè 💌 anh nhớ bấm gửi giúp em nhé!';
+  document.getElementById('msgBack').value = '';
+  playBallBoing();
+});
+</script>
+</body>
+</html>
